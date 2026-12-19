@@ -1,0 +1,92 @@
+# remitgrid-relay API
+
+The relay's HTTP surface and transfer states. Change this file first, then the code, then the tests. Nothing here is implemented yet (milestone M2).
+
+## Conventions
+
+- JSON in and out. Times are ISO 8601 in UTC.
+- `transfer_id` is 64 lowercase hex characters: `sha256(anchor_home_domain + "|" + anchor_transaction_id)`, the same value the escrow stores.
+- One relay serves one receiving anchor, set in its configuration.
+- No authentication: no request can move money by itself. Request bodies over 1 KB are refused.
+- Any web origin may call these routes (CORS), so a browser app can use them.
+- Errors look like `{ "error": { "code": "not_locked", "message": "..." } }`.
+
+## What the relay assumes about the anchor
+
+The anchor treats a `Locked` escrow transfer as the sender's funding, after checking its asset, amount and `receiving_account`. A SEP-31 anchor that only watches for a direct Stellar payment would wait for money that arrives at `release`, and never report `completed`.
+
+## `POST /watch`
+
+Ask the relay to watch a locked transfer.
+
+```json
+{ "transfer_id": "9f2c…", "anchor_tx_id": "82fhs729f63dh0v4" }
+```
+
+The relay checks the body, checks that `transfer_id` is the hash of its anchor's home domain and `anchor_tx_id`, then reads the escrow's `get`. It accepts only a `Locked` transfer that has not expired.
+
+| Status | Code | When |
+| --- | --- | --- |
+| 201 | | now watching; body as in `GET /transfers/:id` |
+| 200 | | already watched; same body |
+| 400 | `invalid_request` | a field is missing or malformed |
+| 422 | `id_mismatch` | `transfer_id` is not the hash for this anchor and `anchor_tx_id` |
+| 422 | `not_found` | the escrow has no such transfer |
+| 422 | `not_locked` | it is already released or refunded |
+| 422 | `expired` | `expires_at` has passed; the sender can refund it |
+| 503 | `unavailable` | the relay cannot read the escrow or its store; try again |
+
+## `GET /transfers/:id`
+
+`:id` is a `transfer_id`. The anchor's own transaction id is never returned.
+
+```json
+{
+  "transfer_id": "9f2c…",
+  "state": "released",
+  "anchor_status": "completed",
+  "expires_at": "2027-01-09T12:00:00Z",
+  "tx_hash": "3a7b…",
+  "history": [
+    { "state": "watching", "at": "2027-01-08T12:00:00Z", "cause": "registered" },
+    { "state": "completed", "at": "2027-01-08T12:03:10Z", "cause": "anchor status completed" },
+    { "state": "released", "at": "2027-01-08T12:03:18Z", "cause": "release confirmed" }
+  ]
+}
+```
+
+`anchor_status` is the last SEP-31 status read, or `null`. `tx_hash` is the relay's confirmed `release` or `refund`, or `null`.
+
+| Status | Code | When |
+| --- | --- | --- |
+| 200 | | found |
+| 400 | `invalid_request` | `:id` is not 64 hex characters |
+| 404 | `not_found` | the relay is not watching it |
+
+## `GET /health`
+
+```json
+{ "status": "ok", "checks": { "store": "ok", "rpc": "ok", "anchor": "ok" } }
+```
+
+200 when every check is `ok`; otherwise 503 with `status` `degraded` and the failing checks as `error`.
+
+## State machine
+
+```mermaid
+stateDiagram-v2
+  [*] --> watching
+  watching --> completed: anchor says completed
+  completed --> released: release confirmed
+  watching --> rejected: anchor says error, expired or refunded
+  rejected --> refunded: refund confirmed
+  watching --> expired: expires_at passed
+  completed --> expired: expires_at passed before release
+  expired --> refunded: sender refunded on chain
+```
+
+- Every transition is stored with its time and cause.
+- Any other anchor status, or a failed anchor or RPC call, changes nothing; the relay tries again.
+- The escrow is the authority. If `get` already shows `Released` or `Refunded`, the relay moves to that state and sends nothing.
+- `rejected` is still refunded by the relay after `expires_at`, unless the sender got there first.
+- `released` and `refunded` are final.
