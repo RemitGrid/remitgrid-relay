@@ -13,7 +13,7 @@ The relay's HTTP surface and transfer states. Change this file first, then the c
 
 ## What the relay assumes about the anchor
 
-The anchor treats a `Locked` escrow transfer as the sender's funding, after checking its asset, amount and `receiving_account`. A SEP-31 anchor that only watches for a direct Stellar payment would wait for money that arrives at `release`, and never report `completed`.
+The anchor treats a `Locked` escrow transfer as the sender's funding, after checking its asset, amount and `receiving_account`. A SEP-31 anchor that only watches for a direct Stellar payment would wait for money that arrives at `release`, and never report `completed`. Milestone M2 is therefore tested against a test anchor written for this project (`tools/test-anchor`), which reads the escrow; see `docs/DECISIONS.md`, 2026-12-21.
 
 ## `POST /watch`
 
