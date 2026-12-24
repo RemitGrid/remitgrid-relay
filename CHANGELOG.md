@@ -6,5 +6,9 @@ All notable changes to this repo are recorded here. The format follows [Keep a C
 
 ### Added
 
+- Node.js and TypeScript project with strict settings, lint, type check, tests and build.
+- `transferId`: the escrow's id for an anchor transaction.
+- CI, dependency audit, dependency review, malware scan and Dependabot.
+- Issue and pull request templates, `AGENTS.md` and `HANDOFF.md`.
 - `docs/API.md`: `POST /watch`, `GET /transfers/:id`, `GET /health` and the transfer state machine.
 - Project docs: contributing guide, security policy, code of conduct, PRD, architecture and decisions.
