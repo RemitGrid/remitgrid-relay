@@ -1,0 +1,33 @@
+{
+  "name": "remitgrid-relay",
+  "version": "0.0.0",
+  "description": "Watches a receiving anchor's SEP-31 status and releases or refunds the RemitGrid escrow.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "homepage": "https://github.com/RemitGrid/remitgrid-relay#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RemitGrid/remitgrid-relay.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RemitGrid/remitgrid-relay/issues"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
