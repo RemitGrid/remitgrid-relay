@@ -2,15 +2,15 @@
 
 The state of this repo for whoever works on it next. Rewrite it at the end of a working session; keep it under one screen.
 
-Last updated: 2026-12-24
+Last updated: 2026-12-30
 
 ## Status
 
-M0 is done: the Node.js and TypeScript project, its local checks, CI and security workflows, and templates. The only relay code so far is `src/transfer-id.ts`. There is no server yet, and no route in `docs/API.md` is implemented.
+M0 is done: the Node.js and TypeScript project, its local checks, CI and security workflows, and templates. The relay code so far is `src/transfer-id.ts` and the SEP-1 client, `src/stellar-toml.ts` (`fetchAnchorInfo`), tested against a recording in `test/recordings/testanchor/`. There is no server yet, and no route in `docs/API.md` is implemented.
 
 ## Next step
 
-The SEP-1 client: read an anchor's `stellar.toml`, tested against recorded responses from `testanchor.stellar.org`.
+The SEP-10 client: sign in at `webAuthEndpoint` with the challenge checked against `signingKey`, tested against recorded responses from `testanchor.stellar.org`.
 
 ## Things that will bite you
 
