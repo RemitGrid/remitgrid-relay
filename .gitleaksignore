@@ -1,0 +1,5 @@
+# False positives only, one fingerprint each. These are public values that
+# testanchor.stellar.org publishes in its stellar.toml, kept in a test recording.
+3c9c8880013c0ed6730e6b5d77540fef3299b575:test/recordings/testanchor/stellar.toml:generic-api-key:3
+3c9c8880013c0ed6730e6b5d77540fef3299b575:test/recordings/testanchor/stellar.toml:generic-api-key:13
+3c9c8880013c0ed6730e6b5d77540fef3299b575:test/stellar-toml.test.ts:generic-api-key:31
