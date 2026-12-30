@@ -15,6 +15,15 @@ The relay's HTTP surface and transfer states. Change this file first, then the c
 
 The anchor treats a `Locked` escrow transfer as the sender's funding, after checking its asset, amount and `receiving_account`. A SEP-31 anchor that only watches for a direct Stellar payment would wait for money that arrives at `release`, and never report `completed`. Milestone M2 is therefore tested against a test anchor written for this project (`tools/test-anchor`), which reads the escrow; see `docs/DECISIONS.md`, 2026-12-21.
 
+## What the relay reads from the anchor
+
+**SEP-1.** `https://<anchor home domain>/.well-known/stellar.toml`. The home domain is a bare host name. The relay refuses the file, and reads nothing else from the anchor, unless all of this holds:
+
+- it answers 200 within 10 seconds, without a redirect, and is at most 100 KB of valid TOML;
+- `NETWORK_PASSPHRASE` is the testnet passphrase;
+- `SIGNING_KEY` is a Stellar account id (`G…`);
+- `WEB_AUTH_ENDPOINT` and `DIRECT_PAYMENT_SERVER` are `https` URLs.
+
 ## `POST /watch`
 
 Ask the relay to watch a locked transfer.
