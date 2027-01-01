@@ -24,6 +24,15 @@ The anchor treats a `Locked` escrow transfer as the sender's funding, after chec
 - `SIGNING_KEY` is a Stellar account id (`G…`);
 - `WEB_AUTH_ENDPOINT` and `DIRECT_PAYMENT_SERVER` are `https` URLs.
 
+**SEP-10.** The relay signs in at `WEB_AUTH_ENDPOINT` with the Stellar account that creates the SEP-31 transactions, because an anchor shows a transaction only to the account that created it. It asks `GET ?account=…&home_domain=…` for a challenge and signs it only if all of this holds:
+
+- the answer is 200 within 10 seconds, without a redirect, is at most 100 KB, and any `network_passphrase` in it is the testnet one;
+- the challenge is a transaction with sequence number 0 whose source is `SIGNING_KEY`, signed by that key, with a time limit that has not passed, and no memo;
+- every operation is `manageData`; the first is named `<anchor home domain> auth` and belongs to the relay's account; the others belong to `SIGNING_KEY` (except `client_domain`);
+- a `web_auth_domain` operation, if present, names the endpoint's host.
+
+A challenge with sequence number 0 can never be submitted to the network, so signing it moves no money. The relay then sends `POST {"transaction": "…"}` and keeps the `token` from a 200 answer. It never logs the key or the token.
+
 ## `POST /watch`
 
 Ask the relay to watch a locked transfer.

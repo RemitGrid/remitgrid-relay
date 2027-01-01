@@ -2,6 +2,15 @@
 
 Architecture and product decisions for this repo, newest first. Add an entry whenever a choice is made that the PRD, SPEC or standards do not already settle. Never edit an old entry; if a decision changes, add a new entry that supersedes it.
 
+## 2027-01-01: the relay signs in as the sending account
+
+- Status: accepted
+- Context: SEP-31 shows a transaction only to the account that authenticated when it was created, so the relay cannot read statuses with an account of its own.
+- Options: the sender's business runs the relay and gives it that account's key; or anchors grant a separate read-only account, which SEP-31 does not define.
+- Decision: the relay is run by the sending business and signs in with the account that creates its transactions. This key is separate from the escrow operator key.
+- Reason: it works with the standard as written.
+- Consequences: the relay holds a second secret, read from configuration. That account should hold no more funds than it needs.
+
 ## 2026-12-21: test against an escrow-aware anchor we write
 
 - Status: accepted

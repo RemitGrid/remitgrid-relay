@@ -1,7 +1,8 @@
 import { parse } from "smol-toml";
 
+import { readCapped } from "./http.js";
+
 const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
-const MAX_BYTES = 100 * 1024; // the SEP-1 limit
 const TIMEOUT_MS = 10_000;
 
 export interface AnchorInfo {
@@ -26,7 +27,7 @@ export async function fetchAnchorInfo(
   if (response.status !== 200) {
     throw new Error(`stellar.toml: HTTP ${String(response.status)}`);
   }
-  const toml = parse(await readCapped(response));
+  const toml = parse(await readCapped(response, "stellar.toml"));
   if (toml["NETWORK_PASSPHRASE"] !== TESTNET_PASSPHRASE) {
     throw new Error("stellar.toml: NETWORK_PASSPHRASE is not testnet");
   }
@@ -39,20 +40,6 @@ export async function fetchAnchorInfo(
     webAuthEndpoint: httpsUrl(toml["WEB_AUTH_ENDPOINT"], "WEB_AUTH_ENDPOINT"),
     directPaymentServer: httpsUrl(toml["DIRECT_PAYMENT_SERVER"], "DIRECT_PAYMENT_SERVER"),
   };
-}
-
-async function readCapped(response: Response): Promise<string> {
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  // Stop while reading: the size of an untrusted body is only known once it has arrived.
-  for await (const chunk of (response.body ?? []) as AsyncIterable<Uint8Array>) {
-    size += chunk.byteLength;
-    if (size > MAX_BYTES) {
-      throw new Error("stellar.toml: larger than 100 KB");
-    }
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
 }
 
 function httpsUrl(value: unknown, field: string): string {
