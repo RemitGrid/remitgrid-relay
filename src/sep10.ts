@@ -1,10 +1,9 @@
 import { type Keypair, WebAuth } from "@stellar/stellar-sdk";
 
-import { readCapped } from "./http.js";
+import { requestJson } from "./http.js";
 import type { AnchorInfo } from "./stellar-toml.js";
 
 const TESTNET_PASSPHRASE = "Test SDF Network ; September 2015";
-const TIMEOUT_MS = 10_000;
 
 /**
  * Signs in to the anchor with SEP-10 and returns the session token.
@@ -19,7 +18,7 @@ export async function signIn(
   const url = new URL(anchor.webAuthEndpoint);
   url.searchParams.set("account", account.publicKey());
   url.searchParams.set("home_domain", homeDomain);
-  const challenge = await requestJson(fetchFn, url, {});
+  const challenge = await requestJson(fetchFn, url, {}, "sign-in");
 
   const passphrase = challenge["network_passphrase"];
   if (passphrase !== undefined && passphrase !== TESTNET_PASSPHRASE) {
@@ -46,30 +45,10 @@ export async function signIn(
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ transaction: tx.toXdr() }),
-  });
+  }, "sign-in");
   const token = answer["token"];
   if (typeof token !== "string" || token === "") {
     throw new Error("sign-in: no token");
   }
   return token;
-}
-
-async function requestJson(
-  fetchFn: typeof fetch,
-  url: URL,
-  init: RequestInit,
-): Promise<Record<string, unknown>> {
-  const response = await fetchFn(url.href, {
-    ...init,
-    redirect: "error",
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  if (response.status !== 200) {
-    throw new Error(`sign-in: HTTP ${String(response.status)}`);
-  }
-  const body: unknown = JSON.parse(await readCapped(response, "sign-in"));
-  if (typeof body !== "object" || body === null) {
-    throw new Error("sign-in: the answer is not a JSON object");
-  }
-  return body as Record<string, unknown>;
 }
