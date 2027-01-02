@@ -1,0 +1,17 @@
+{
+  "transaction": {
+    "id": "82fhs729f63dh0v4",
+    "status": "pending_external",
+    "status_eta": 3600,
+    "status_message": "Payment has been initiated via ACH deposit.",
+    "stellar_transaction_id": "b9d0b2292c4e09e8eb22d036171491e87b8d2086bf8b265874c8d182cb9c9020",
+    "external_transaction_id": "ABCDEFG1234567890",
+    "stellar_account_id": "GBRPYHIL2CI3FNQ4BXLFMNDLFJUNPU2HY3ZMFSHONUCEOASW7QC7OX2H",
+    "stellar_memo": "123456789",
+    "stellar_memo_type": "id",
+    "amount_in": "18.34",
+    "amount_out": "18.24",
+    "amount_fee": "0.1",
+    "started_at": "2017-03-20T17:05:32Z"
+  }
+}

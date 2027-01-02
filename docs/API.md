@@ -33,6 +33,14 @@ The anchor treats a `Locked` escrow transfer as the sender's funding, after chec
 
 A challenge with sequence number 0 can never be submitted to the network, so signing it moves no money. The relay then sends `POST {"transaction": "…"}` and keeps the `token` from a 200 answer. It never logs the key or the token.
 
+**SEP-31.** The relay reads a transaction with `GET <DIRECT_PAYMENT_SERVER>/transactions/:id` and the SEP-10 token. It uses only `transaction.status`, and only if all of this holds:
+
+- the answer is 200 within 10 seconds, without a redirect, and is at most 100 KB;
+- `transaction.id` is the id that was asked for;
+- `transaction.status` is a lowercase word (`a-z` and `_`, at most 40 characters).
+
+Any other answer, including 404, is a failed call.
+
 ## `POST /watch`
 
 Ask the relay to watch a locked transfer.

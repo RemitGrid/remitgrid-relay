@@ -2,15 +2,15 @@
 
 The state of this repo for whoever works on it next. Rewrite it at the end of a working session; keep it under one screen.
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 
 ## Status
 
-M0 is done: the Node.js and TypeScript project, its local checks, CI and security workflows, and templates. The relay code so far is `src/transfer-id.ts` the SEP-1 client, `src/stellar-toml.ts` (`fetchAnchorInfo`), and the SEP-10 client, `src/sep10.ts` (`signIn`), both tested against recordings in `test/recordings/testanchor/`. There is no server yet, and no route in `docs/API.md` is implemented.
+M0 is done: the Node.js and TypeScript project, its local checks, CI and security workflows, and templates. The relay code so far is `src/transfer-id.ts`, the SEP-1 client, `src/stellar-toml.ts` (`fetchAnchorInfo`), the SEP-10 client, `src/sep10.ts` (`signIn`), and the SEP-31 status client, `src/sep31.ts` (`fetchStatus`). Recordings are in `test/recordings/testanchor/`; SEP-31 success answers come from the spec's examples (`docs/DECISIONS.md`, 2027-01-02). There is no server yet, and no route in `docs/API.md` is implemented.
 
 ## Next step
 
-The SEP-31 transaction status client: `GET /transactions/:id` at `directPaymentServer` with the token from `signIn`, tested against recorded responses from `testanchor.stellar.org`.
+The Postgres store, its migrations and the transfer state machine in `docs/API.md`, every transition stored with time and cause, with tests.
 
 ## Things that will bite you
 
