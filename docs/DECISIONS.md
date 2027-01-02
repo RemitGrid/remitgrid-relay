@@ -2,6 +2,15 @@
 
 Architecture and product decisions for this repo, newest first. Add an entry whenever a choice is made that the PRD, SPEC or standards do not already settle. Never edit an old entry; if a decision changes, add a new entry that supersedes it.
 
+## 2027-01-02: SEP-31 success answers are tested against the spec's examples
+
+- Status: accepted
+- Context: on 2027-01-02 `testanchor.stellar.org` listed no SEP-31 assets (`GET /info` answered `{"receive":{}}`) and refused every `POST /transactions` tried for SRT and USDC with `Asset [...] has no fields definition` or a similar 400. No transaction can be created there, so no successful status answer can be recorded.
+- Options: wait for the public anchor; run a reference anchor locally; use the examples printed in SEP-31.
+- Decision: the success tests use the SEP-31 examples, kept apart in `test/fixtures/sep31/`. Only the not-found answer is recorded.
+- Reason: the examples define the shape the client reads, and our own test anchor (`tools/test-anchor`) will give real answers.
+- Consequences: the client has not seen a successful answer from a live anchor. Record one from the test anchor when it exists.
+
 ## 2027-01-01: the relay signs in as the sending account
 
 - Status: accepted
